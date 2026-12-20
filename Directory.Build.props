@@ -1,0 +1,12 @@
+<Project>
+  <!-- The one place where the mod version is set. It becomes the assembly and file version,
+       is written to the log and is spoken at startup. -->
+  <PropertyGroup>
+    <Version>0.3.7</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <Company>hasajaza</Company>
+    <Product>Yes, Your Grace Access</Product>
+  </PropertyGroup>
+</Project>

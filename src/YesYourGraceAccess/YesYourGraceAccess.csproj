@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Yes, Your Grace runs Unity 2018.2 with the legacy Mono runtime (CLR 2.0.50727, .NET 3.5 profile). -->
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>YesYourGraceAccess</AssemblyName>
+    <RootNamespace>YesYourGraceAccess</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RestoreAdditionalProjectSources Condition="'$(LocalBepInExCore)' == ''">https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
+    <GameLibDir>$(MSBuildThisFileDirectory)..\..\lib\game\</GameLibDir>
+    
+  </PropertyGroup>
+
+  <!-- .NET Framework 3.5 reference assemblies, so the build works on any machine. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- BepInEx 5 and HarmonyX from nuget.bepinex.dev (normal build, used by CI). -->
+  <ItemGroup Condition="'$(LocalBepInExCore)' == ''">
+    <PackageReference Include="BepInEx.Core" Version="5.4.*" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!-- Optional: build against a local BepInEx\core folder (dotnet build -p:LocalBepInExCore=path). -->
+  <ItemGroup Condition="'$(LocalBepInExCore)' != ''">
+    <Reference Include="BepInEx"><HintPath>$(LocalBepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(LocalBepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- The game's own assemblies (lib/game). Never copied to the output. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameLibDir)Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(GameLibDir)Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(GameLibDir)Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameLibDir)UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameLibDir)UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(GameLibDir)UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(GameLibDir)UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameLibDir)UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameLibDir)UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputModule"><HintPath>$(GameLibDir)UnityEngine.InputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(GameLibDir)UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameLibDir)UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Physics2DModule"><HintPath>$(GameLibDir)UnityEngine.Physics2DModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(GameLibDir)UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.DirectorModule"><HintPath>$(GameLibDir)UnityEngine.DirectorModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Timeline"><HintPath>$(GameLibDir)UnityEngine.Timeline.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Write the version from Directory.Build.props into a constant for the BepInPlugin attribute. -->
+  <Target Name="GenerateModVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <GeneratedVersionFile>$(IntermediateOutputPath)ModVersion.g.cs</GeneratedVersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(GeneratedVersionFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="namespace YesYourGraceAccess { internal static class ModVersion { public const string Value = &quot;$(Version)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(GeneratedVersionFile)" />
+      <FileWrites Include="$(GeneratedVersionFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
