@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+- One download: the zip now holds the installer, the mod and BepInEx 5.4.22 (32-bit). Extract it and run
+  Install-YesYourGraceAccess.bat. BepInEx is installed only when the game does not have it yet.
+- Uninstall-YesYourGraceAccess.bat removes the mod, and BepInEx too when the installer had installed it.
+
 ## 0.3.7
 
 - E on a place of the map reads its Archives entry (the hearing it belongs to), in the game's language, without

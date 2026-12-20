@@ -1,4 +1,3 @@
 *.bat text eol=crlf
 *.dll binary
 *.zip binary
-dist/*.bat binary

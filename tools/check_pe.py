@@ -1,17 +1,32 @@
-"""Fails unless the package holds the plugin DLL and every native DLL is 32-bit (PE machine 0x14c)."""
+"""Package checks. Default: the "game" folder holds the plugin DLL and 32-bit (PE machine 0x14c) speech DLLs.
+With --bepinex: the "bepinex" folder holds BepInEx 5 (core\\BepInEx.dll) and a 32-bit winhttp.dll."""
 import struct
 import sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
-plugin = root / "BepInEx" / "plugins" / "YesYourGraceAccess.dll"
+bepinex = "--bepinex" in sys.argv[2:]
 ok = True
-if not plugin.is_file():
-    print(f"MISSING: {plugin}")
-    ok = False
+
+
+def need(p):
+    global ok
+    if not p.is_file():
+        print(f"MISSING: {p}")
+        ok = False
+
+
+if bepinex:
+    need(root / "BepInEx" / "core" / "BepInEx.dll")
+    need(root / "BepInEx" / "core" / "BepInEx.Preloader.dll")
+    need(root / "doorstop_config.ini")
+    need(root / "winhttp.dll")
+else:
+    need(root / "BepInEx" / "plugins" / "YesYourGraceAccess.dll")
+
 natives = [p for p in root.glob("*.dll")]
 if not natives:
-    print("MISSING: no speech DLLs at the package root")
+    print("MISSING: no native DLLs at the folder root")
     ok = False
 for p in natives:
     data = p.read_bytes()

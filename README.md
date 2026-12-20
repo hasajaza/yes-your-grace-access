@@ -10,23 +10,18 @@ timed dialogue choices wait for you (Ctrl+Shift+T gives back the game's timer).
 Tested with the GOG version (32-bit) from start to finish. The Steam version should be the same game, but it has
 not been tested; reports are welcome.
 
-## Requirements
-
-- Yes, Your Grace for Windows.
-- BepInEx 5 for 32-bit games (BepInEx_x86 5.4.x), from https://github.com/BepInEx/BepInEx/releases.
-  Unzip it into the game folder (next to `Yes, Your Grace.exe`), start the game once, then close it.
-
 ## Install
 
-1. Download both files into your Downloads folder:
-   - https://github.com/hasajaza/yes-your-grace-access/raw/main/dist/YesYourGraceAccess.zip
-   - https://github.com/hasajaza/yes-your-grace-access/raw/main/dist/Install-YesYourGraceAccess.bat
-2. Run Install-YesYourGraceAccess.bat. It finds the game (GOG or Steam), copies the files and keeps
-   your settings. Run it with `uninstall` to remove the mod. If it cannot find the game, run it with the game
-   folder: `Install-YesYourGraceAccess.bat "D:\Games\Yes, Your Grace"`.
+You need only one download: the mod's zip. It includes BepInEx 5 (32-bit), which the mod needs to run.
 
-Manual install: copy `BepInEx\plugins\YesYourGraceAccess.dll` from the zip into the game's `BepInEx\plugins` folder
-and the speech DLLs from the zip next to `Yes, Your Grace.exe`.
+1. Download https://github.com/hasajaza/yes-your-grace-access/raw/main/dist/YesYourGraceAccess.zip
+2. Extract it (in File Explorer: open the context menu of the zip, choose Extract All, then Extract).
+3. In the extracted folder, run Install-YesYourGraceAccess.bat. It finds the game (GOG or Steam), installs BepInEx if
+   the game does not have it yet, installs the mod and keeps your settings. If it cannot find the game, it asks for
+   the game folder.
+
+To remove the mod, run Uninstall-YesYourGraceAccess.bat from the same folder. It also removes BepInEx if the installer
+had installed it.
 
 When the game starts you hear "Yes, Your Grace Access version X loaded".
 
@@ -63,3 +58,4 @@ reads it.
 ## Credits
 
 Speech through Universal Speech by Quentin Cosendey (license in `lib/speech`).
+Includes BepInEx 5.4.22 (https://github.com/BepInEx/BepInEx, license in `lib/bepinex`).

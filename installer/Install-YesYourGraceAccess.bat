@@ -2,9 +2,10 @@
 setlocal
 rem Yes, Your Grace Access - installer
 rem Usage:
-rem First download YesYourGraceAccess.zip from the mod's release page in your browser.
-rem   Install-YesYourGraceAccess.bat                 install the newest YesYourGraceAccess*.zip from Downloads or this folder
-rem   Install-YesYourGraceAccess.bat uninstall       remove the mod (BepInEx stays)
+rem Download YesYourGraceAccess.zip, extract it, and run this file from the extracted folder.
+rem It installs BepInEx 5 (32-bit, included) when the game does not have it yet, then the mod.
+rem   Install-YesYourGraceAccess.bat                 install from this folder, or from the newest YesYourGraceAccess*.zip in Downloads
+rem   Install-YesYourGraceAccess.bat uninstall       remove the mod (and BepInEx, if this installer installed it)
 rem   Install-YesYourGraceAccess.bat "C:\path\YesYourGraceAccess.zip"   install from a zip you already have
 rem   Install-YesYourGraceAccess.bat "D:\Games\Yes, Your Grace"         use this game folder
 set "YYG_SELF=%~f0"
@@ -23,6 +24,7 @@ $ReleasePage = 'https://github.com/hasajaza/yes-your-grace-access'
 $Asset      = 'YesYourGraceAccess.zip'
 $ModDll     = 'YesYourGraceAccess.dll'
 $Manifest   = 'YesYourGraceAccess_installed_files.txt'
+$BepManifest = 'YesYourGraceAccess_installed_bepinex.txt'
 $SteamAppId = '1115690'
 $GogId      = '1482195316'
 
@@ -163,28 +165,39 @@ try {
             if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force; Say "Removed $rel" }
         }
         if (Test-Path -LiteralPath $manifestPath) { Remove-Item -LiteralPath $manifestPath -Force }
+        $bepManifestPath = [IO.Path]::Combine($game, $BepManifest)
         Say ''
-        Say 'The mod was removed. BepInEx itself was left in place.'
+        if (Test-Path -LiteralPath $bepManifestPath) {
+            # BepInEx was installed by this installer: remove its files too, so the game starts as before.
+            foreach ($rel in @(Get-Content -LiteralPath $bepManifestPath)) {
+                if ([string]::IsNullOrWhiteSpace($rel)) { continue }
+                $f = [IO.Path]::Combine($game, $rel)
+                if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force }
+            }
+            $core = [IO.Path]::Combine($game, 'BepInEx\core')
+            if ((Test-Path -LiteralPath $core) -and -not (Get-ChildItem -LiteralPath $core -Force)) { Remove-Item -LiteralPath $core -Force }
+            Remove-Item -LiteralPath $bepManifestPath -Force
+            Say 'The mod was removed, and BepInEx too (this installer had installed it).'
+            Say 'The BepInEx folder with its log and settings stays in the game folder; you can delete it.'
+        } else {
+            Say 'The mod was removed. BepInEx itself was left in place.'
+        }
         exit 0
     }
-
-    $bep5 = Test-Path -LiteralPath ([IO.Path]::Combine($game, 'BepInEx\core\BepInEx.dll'))
-    $bep6 = Test-Path -LiteralPath ([IO.Path]::Combine($game, 'BepInEx\core\BepInEx.Core.dll'))
-    if (-not $bep5 -and -not $bep6) {
-        Say 'BepInEx was not found in the game folder (BepInEx\core is missing).'
-        Say 'Install BepInEx (32-bit) first, start the game once, close it, then run this again.'
-        exit 1
-    }
-    if ($bep5) { Say 'BepInEx 5 found.' } else { Say 'Warning: this looks like BepInEx 6. The mod is built for the BepInEx version you reported; continuing anyway.' }
 
     $tmpRoot = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'YesYourGraceAccess_install')
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force }
     New-Item -ItemType Directory -Path $tmpRoot | Out-Null
     $zip = [IO.Path]::Combine($tmpRoot, $Asset)
 
+    $pkg = $null
     if ($localZip) {
         Copy-Item -LiteralPath $localZip -Destination $zip
         Say "Using local package: $localZip"
+    } elseif (Test-Path -LiteralPath ([IO.Path]::Combine($ScriptDir, "game\BepInEx\plugins\$ModDll"))) {
+        # Run from the extracted package: install straight from this folder.
+        $pkg = $ScriptDir
+        Say "Using the files next to this installer: $ScriptDir"
     } else {
         $pz = Find-PackageZip
         if (-not $pz) {
@@ -197,27 +210,57 @@ try {
         Say ("Using " + $pz.FullName + ", downloaded " + $pz.LastWriteTime.ToString('yyyy-MM-dd HH:mm'))
     }
 
-    $pkgPath = [IO.Path]::Combine($tmpRoot, 'pkg')
-    Expand-Archive -LiteralPath $zip -DestinationPath $pkgPath -Force
-    $pkg = (Get-Item -LiteralPath $pkgPath).FullName
-
-    # If the zip has one top folder that holds BepInEx, use that folder as the root.
-    if (-not (Test-Path -LiteralPath ([IO.Path]::Combine($pkg, 'BepInEx')))) {
-        $dirs = @(Get-ChildItem -LiteralPath $pkg -Directory)
-        if ($dirs.Count -eq 1 -and (Test-Path -LiteralPath ([IO.Path]::Combine($dirs[0].FullName, 'BepInEx')))) { $pkg = $dirs[0].FullName }
+    if (-not $pkg) {
+        $pkgPath = [IO.Path]::Combine($tmpRoot, 'pkg')
+        Expand-Archive -LiteralPath $zip -DestinationPath $pkgPath -Force
+        $pkg = (Get-Item -LiteralPath $pkgPath).FullName
+        # If the zip has one top folder that holds the package, use that folder as the root.
+        if (-not (Test-Path -LiteralPath ([IO.Path]::Combine($pkg, 'game'))) -and -not (Test-Path -LiteralPath ([IO.Path]::Combine($pkg, 'BepInEx')))) {
+            $dirs = @(Get-ChildItem -LiteralPath $pkg -Directory)
+            if ($dirs.Count -eq 1) { $pkg = $dirs[0].FullName }
+        }
     }
 
-    $pluginsSrc = [IO.Path]::Combine($pkg, 'BepInEx\plugins')
+    # Package layout: "game" holds the mod's files, "bepinex" holds BepInEx 5 x86. Older packages had the mod's files
+    # at the top.
+    $gameSrc = [IO.Path]::Combine($pkg, 'game')
+    if (-not (Test-Path -LiteralPath $gameSrc)) { $gameSrc = $pkg }
+    $bepSrc = [IO.Path]::Combine($pkg, 'bepinex')
+
+    $pluginsSrc = [IO.Path]::Combine($gameSrc, 'BepInEx\plugins')
     $found = $null
     if (Test-Path -LiteralPath $pluginsSrc) { $found = Get-ChildItem -LiteralPath $pluginsSrc -Recurse -Filter $ModDll -File | Select-Object -First 1 }
     if (-not $found) { Say "The package does not contain BepInEx\plugins\$ModDll. Nothing was changed."; exit 1 }
+
+    $bep5 = Test-Path -LiteralPath ([IO.Path]::Combine($game, 'BepInEx\core\BepInEx.dll'))
+    $bep6 = Test-Path -LiteralPath ([IO.Path]::Combine($game, 'BepInEx\core\BepInEx.Core.dll'))
+    if ($bep5) { Say 'BepInEx 5 found.' }
+    elseif ($bep6) { Say 'Warning: this looks like BepInEx 6. The mod is built for BepInEx 5; continuing anyway.' }
+    elseif (Test-Path -LiteralPath ([IO.Path]::Combine($bepSrc, 'BepInEx\core\BepInEx.dll'))) {
+        Say 'BepInEx is not in the game folder yet: installing BepInEx 5 (32-bit), included with the mod.'
+        $bepFiles = New-Object System.Collections.Generic.List[string]
+        foreach ($f in (Get-ChildItem -LiteralPath $bepSrc -Recurse -File)) {
+            $rel  = $f.FullName.Substring($bepSrc.TrimEnd('\').Length).TrimStart('\')
+            $dest = [IO.Path]::Combine($game, $rel)
+            $dir = [IO.Path]::GetDirectoryName($dest)
+            if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+            Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+            $bepFiles.Add($rel)
+        }
+        Set-Content -LiteralPath ([IO.Path]::Combine($game, $BepManifest)) -Value $bepFiles -Encoding UTF8
+        Say "Installed BepInEx ($($bepFiles.Count) files)."
+    } else {
+        Say 'BepInEx was not found in the game folder (BepInEx\core is missing), and this package does not include it.'
+        Say 'Install BepInEx 5 (32-bit) in the game folder, then run this again. Nothing was changed.'
+        exit 1
+    }
 
     $old = @()
     if (Test-Path -LiteralPath $manifestPath) { $old = @(Get-Content -LiteralPath $manifestPath) }
     $new = New-Object System.Collections.Generic.List[string]
 
-    foreach ($f in (Get-ChildItem -LiteralPath $pkg -Recurse -File)) {
-        $rel  = $f.FullName.Substring($pkg.Length).TrimStart('\')
+    foreach ($f in (Get-ChildItem -LiteralPath $gameSrc -Recurse -File)) {
+        $rel  = $f.FullName.Substring($gameSrc.TrimEnd('\').Length).TrimStart('\')
         $dest = [IO.Path]::Combine($game, $rel)
         if ($rel -like 'BepInEx\config\*' -and (Test-Path -LiteralPath $dest)) { Say "Kept your existing $rel"; continue }
         $dir = [IO.Path]::GetDirectoryName($dest)
