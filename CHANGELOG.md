@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.13
+
+- The status (S) and Alt+W said the week twice ("Week 2, Week: 2"): the mod's own words, then the Resource Panel's
+  label. The game's label is read alone now; the mod's words only when the label is not on screen.
+
 ## 0.3.12
 
 From the 0.3.11 log:

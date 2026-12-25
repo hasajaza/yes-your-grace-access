@@ -187,18 +187,19 @@ namespace YesYourGraceAccess.Game
 
         public static string WeekLine()
         {
-            int week;
-            string result = null;
-            if (TryGetInt(VarWeek, out week)) result = string.Format(Str.Week, week);
-            // The resource panel's own turn and month labels, if the game shows them.
+            // The resource panel's own turn label ("Week: 2", in the game's language) and month label, if the game
+            // shows them; the mod's own "Week 2" only when the turn label is not shown (it would say the week twice).
+            string turn = null, month = null;
             var labels = FindResourceLabels();
             if (labels != null)
             {
-                string turn = labels.turnText != null && labels.turnText.gameObject.activeInHierarchy ? labels.turnText.text : null;
-                string month = labels.monthText != null && labels.monthText.gameObject.activeInHierarchy ? labels.monthText.text : null;
-                string shown = TextUtil.Join(", ", turn, month);
-                if (shown.Length > 0) result = result == null ? shown : result + ", " + shown;
+                turn = labels.turnText != null && labels.turnText.gameObject.activeInHierarchy ? labels.turnText.text : null;
+                month = labels.monthText != null && labels.monthText.gameObject.activeInHierarchy ? labels.monthText.text : null;
             }
+            int week;
+            if (!TextUtil.HasContent(turn) && TryGetInt(VarWeek, out week)) turn = string.Format(Str.Week, week);
+            string result = TextUtil.Join(", ", turn, month);
+            if (result.Length == 0) result = null;
             string left = TimeLeftLine();
             if (left != null) result = result == null ? left : result + ". " + left;
             return result;
