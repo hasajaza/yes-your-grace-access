@@ -289,7 +289,28 @@ namespace YesYourGraceAccess.Game
             bool had = _vars.TryGetValue(GameData.VarWeek, out old);
             _vars[GameData.VarWeek] = v;
             if (!had || old == v || quiet || !ModConfig.AutoWeekChange.Value) return;
-            Speaker.Queue(TextUtil.Join(". ", string.Format(Str.Week, v), GameData.TimeLeftLine()));
+            // The game's own week title (Captions Screen, "Week: 2") may have said the week already.
+            bool said = _weekSaid == v && Time.realtimeSinceStartup - _weekSaidAt < 60f;
+            Speaker.Queue(said ? GameData.TimeLeftLine() : TextUtil.Join(". ", string.Format(Str.Week, v), GameData.TimeLeftLine()));
+            _weekSaid = v; _weekSaidAt = Time.realtimeSinceStartup;
+        }
+
+        private static int _weekSaid = -1;
+        private static float _weekSaidAt = -100f;
+
+        /// <summary>
+        /// For the game's week title (Captions Screen) when it appears: true if it only repeats the week that was just
+        /// said (the mod says the week when it changes, which can be just before the title is shown).
+        /// </summary>
+        public static bool WeekTitleRepeats(string text)
+        {
+            int v;
+            if (string.IsNullOrEmpty(text) || text.Length > 40 || !GameData.TryGetInt(GameData.VarWeek, out v)) return false;
+            if (!System.Text.RegularExpressions.Regex.IsMatch(text, "(^|\\D)" + v + "(\\D|$)")) return false;
+            float now = Time.realtimeSinceStartup;
+            bool repeats = _weekSaid == v && now - _weekSaidAt < 60f;
+            _weekSaid = v; _weekSaidAt = now;
+            return repeats;
         }
 
         private static void PollResource(int id, bool quiet, float now)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.11
+
+From the 0.3.10 log:
+
+- The castle map's rooms are now really in the game's language (Rempart, Jardins, Cachots...). The buttons have no
+  label of their own; their names are the game's translation lines that belong to each button.
+- The week is said once: the mod says the new week when it changes, and the game's week title in the Throne Room
+  no longer repeats it (and is read without an area name).
+
 ## 0.3.10
 
 From the 0.3.9 log (French):

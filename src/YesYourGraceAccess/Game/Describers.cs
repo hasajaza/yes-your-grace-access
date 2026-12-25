@@ -41,9 +41,11 @@ namespace YesYourGraceAccess.Game
             }
             if (menu.title == "Castle Map" && e is AC.MenuButton && e.title != "CloseCastleMap")
             {
-                // The button's label in the game's language (lines 10734 to 10739: "Castle Wall", "Gardens"...), else its name.
-                string name = Safe.Get("CastleMap.Label", () => TextUtil.Clean(e.GetLabel(0, GameData.Language)), null);
-                var parts = new List<string> { TextUtil.HasContent(name) ? name : TextUtil.Humanize(e.title) };
+                // The buttons have no label (label "", lineID -1); their names are SpeechManager lines 10734 to 10739,
+                // owned by the element ("CastleWall": "Castle Wall", Rempart, Festungsmauer...).
+                string english = TextUtil.Humanize(e.title);
+                string name = GameData.TranslatedText(english, e.title);
+                var parts = new List<string> { TextUtil.HasContent(name) ? name : english };
                 if (ElementVisible(menu.title, e.title + "Loc")) parts.Add(Str.YouAreHere);
                 if (ElementVisible(menu.title, e.title + "Icon")) parts.Add(Str.ImportantMatter);
                 if (ElementVisible(menu.title, e.title + "Opt")) parts.Add(Str.OptionalTalk);

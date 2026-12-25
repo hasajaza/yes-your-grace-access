@@ -94,9 +94,14 @@ namespace YesYourGraceAccess.Game
         }
 
         private static Dictionary<string, AC.SpeechLine> _linesByText;
+        private static Dictionary<string, AC.SpeechLine> _linesByOwnerText;
 
-        /// <summary>The game's translation of an English text, found among its SpeechManager lines, or null.</summary>
-        public static string TranslatedText(string english)
+        /// <summary>
+        /// The game's translation of an English text, found among its SpeechManager lines, or null. With an owner (the
+        /// menu element or object the line belongs to), that owner's line comes first: older lines with the same text
+        /// can be incomplete (line 418 "Dungeon" has no Russian).
+        /// </summary>
+        public static string TranslatedText(string english, string owner = null)
         {
             int lang = Language;
             if (lang <= 0 || string.IsNullOrEmpty(english)) return null;
@@ -107,15 +112,19 @@ namespace YesYourGraceAccess.Game
                     var lines = KickStarter.speechManager != null ? KickStarter.speechManager.lines : null;
                     if (lines == null) return null;
                     _linesByText = new Dictionary<string, AC.SpeechLine>();
+                    _linesByOwnerText = new Dictionary<string, AC.SpeechLine>();
                     foreach (var line in lines)
                     {
                         if (line == null || string.IsNullOrEmpty(line.text)) continue;
                         AC.SpeechLine have;
                         if (!_linesByText.TryGetValue(line.text, out have) || line.lineID < have.lineID) _linesByText[line.text] = line;
+                        if (!string.IsNullOrEmpty(line.owner)) _linesByOwnerText[line.owner + "\n" + line.text] = line;
                     }
                 }
-                AC.SpeechLine found;
-                if (!_linesByText.TryGetValue(english, out found) || found.translationText == null || found.translationText.Count < lang) return null;
+                AC.SpeechLine found = null;
+                if (owner != null) _linesByOwnerText.TryGetValue(owner + "\n" + english, out found);
+                if (found == null) _linesByText.TryGetValue(english, out found);
+                if (found == null || found.translationText == null || found.translationText.Count < lang) return null;
                 string t = found.translationText[lang - 1];
                 return string.IsNullOrEmpty(t) ? null : TextUtil.Clean(t);
             }, null);

@@ -131,8 +131,13 @@ namespace YesYourGraceAccess.Nav
                 }
                 else if (ModConfig.AutoPopups.Value && !items.Exists(it => it.IsInteractive))
                 {
-                    // Text-only panel that does not take focus (for example a hint): read it.
-                    Speaker.Queue(TextUtil.Join(". ", r.Title, AllText(items, 12)));
+                    // Text-only panel that does not take focus (for example a hint): read it. The game's week title
+                    // (Captions Screen) is read without its area name, and not at all when the week was just said.
+                    string text = AllText(items, 12);
+                    var mr = r as MenuRegion;
+                    bool weekTitle = mr != null && mr.Menu != null && mr.Menu.title == "Captions Screen";
+                    if (!weekTitle) Speaker.Queue(TextUtil.Join(". ", r.Title, text));
+                    else if (!AutoReader.WeekTitleRepeats(text)) Speaker.Queue(text);
                 }
             }
 
