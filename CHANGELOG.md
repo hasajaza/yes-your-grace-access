@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.9
+
+From a player's comments on audiogames.net:
+
+- The mod's own messages are now in the game's language: Chinese, French, German, Russian, Polish, Japanese,
+  Spanish, Italian and Portuguese (Brazil), besides English. Game terms use the game's own translation. The setting
+  MessageLanguage (section Speech) can choose another language; auto follows the game. The translations were made
+  for the mod and corrections from native speakers are welcome (files src/YesYourGraceAccess/Lang/*.txt).
+- Screens with a label in front of a control (the Options screen: Resolution, Full screen, VSync, Music, Sound,
+  Voices) now read as one item, for example "Resolution, 1920 x 1080, list", changed with Left and Right.
+- When a conversation ends, or a dialogue line or choice replaces another, the room's item count is no longer
+  announced. It is still announced when you move to the room yourself.
+
 ## 0.3.8
 
 - One download: the zip now holds the installer, the mod and BepInEx 5.4.22 (32-bit). Extract it and run

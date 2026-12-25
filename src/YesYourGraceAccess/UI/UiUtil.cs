@@ -73,6 +73,12 @@ namespace YesYourGraceAccess.UI
             return a.x.CompareTo(b.x);
         }
 
+        /// <summary>Same row, as CompareVisual sees it.</summary>
+        public static bool SameRow(Vector2 a, Vector2 b)
+        {
+            return Mathf.Abs(a.y - b.y) <= Mathf.Max(6f, Screen.height * 0.012f);
+        }
+
         public static bool IsDescendantOf(Transform t, Transform ancestor)
         {
             while (t != null)

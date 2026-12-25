@@ -11,8 +11,17 @@ not kept in this repository. Every name below was checked in the decompiled code
   code uses no TextMeshPro; the mod still reads `TMP_Text` in case a prefab uses it.
 - Languages: Adventure Creator translations. Game code translates with `TranslationManager.instance.TranslateToAll(text, id)`
   and `GUITranslate`. The mod reads text from the screen (already translated) or through AC with
-  `Options.GetLanguage()`, so game text is spoken in the current language. The mod's own words are English, in
-  `src/YesYourGraceAccess/Core/Strings.cs`.
+  `Options.GetLanguage()`, so game text is spoken in the current language. The mod's own words are in
+  `src/YesYourGraceAccess/Core/Strings.cs` (English) and `src/YesYourGraceAccess/Lang/<code>.txt` (translations,
+  embedded in the DLL; `Core/Loc.cs` picks the table).
+- Language numbers (`Options.GetLanguage()`, the order of the SpeechManager's languages, checked in resources.assets):
+  0 English, 1 Chinese, 2 French, 3 German, 4 Russian, 5 Polish, 6 Japanese, 7 Spanish, 8 Italian, 9 Portuguese
+  (Brazil). Each SpeechManager line holds `text` (English) and `translationText` in that order (1 to 9).
+- The translations' game terms (Archives, Map, Allies, Agents, Options, Supplies, Army, Throne Room, Bed Chamber,
+  Gardens, Council Chamber, Castle Wall, Dungeon, Explore, Invite, Confirm, Continue, General, Witch, Hunter, Pigeon,
+  Phial, Letter) were taken from those `translationText` entries. Character names differ only in Chinese, Russian
+  and Japanese. No game translation was found for Gold, Happiness, Week or Next Turn: the mod's own words are used.
+  `Options.GetLanguage()` returns 0 while the options are not loaded yet, so the first messages can be English.
 
 ## How the mod finds screens
 

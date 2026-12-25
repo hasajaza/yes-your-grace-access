@@ -38,6 +38,14 @@ supplies, army, happiness, agents, week. Space stays the game's fast-forward; Es
 `BepInEx\config\com.hasajaza.yesyourgraceaccess.cfg` is created at the first start. It holds all keys, what is read
 automatically, verbosity, braille and debug options.
 
+## Languages
+
+The game's texts are read in the game's language. The mod's own messages are in English, Chinese, French, German,
+Russian, Polish, Japanese, Spanish, Italian and Portuguese (Brazil), following the game's language. The setting
+`MessageLanguage` in section `[Speech]` can choose one (`en`, `zh`, `fr`, `de`, `ru`, `pl`, `ja`, `es`, `it`, `pt`).
+The translations are in `src/YesYourGraceAccess/Lang`; corrections are welcome. `python3 tools/check_lang.py`
+checks a translation file against `en.txt`.
+
 ## Reporting a problem
 
 Open an issue and attach `BepInEx\LogOutput.log` (lines start with `[YYGAccess]`). If a screen is read wrongly,

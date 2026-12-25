@@ -74,3 +74,10 @@ defined` and `[YYGAccess] AC menus`).
   `TakeOverUiNavigation = false` in the config to keep Unity's navigation instead.
 - If a mod key also triggers one of the game's named inputs, the log says so once:
   `[YYGAccess] Key conflict: the mod key ...`. Change that mod key in the config file.
+
+## Language
+
+The mod's messages follow the game's language (English, Chinese, French, German, Russian, Polish, Japanese, Spanish,
+Italian, Portuguese). To choose another one, set `MessageLanguage` in section `[Speech]` of the config file to `en`,
+`zh`, `fr`, `de`, `ru`, `pl`, `ja`, `es`, `it` or `pt`; `auto` follows the game. Key names stay the same in every
+language.

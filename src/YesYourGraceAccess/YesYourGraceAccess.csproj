@@ -52,6 +52,11 @@
     <Reference Include="UnityEngine.Timeline"><HintPath>$(GameLibDir)UnityEngine.Timeline.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
+  <!-- Translations of the mod's messages (Core/Loc.cs). English is in Core/Strings.cs; en.txt is only the list for translators. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\*.txt" Exclude="Lang\en.txt" LogicalName="Lang.%(Filename).txt" />
+  </ItemGroup>
+
   <!-- Write the version from Directory.Build.props into a constant for the BepInPlugin attribute. -->
   <Target Name="GenerateModVersion" BeforeTargets="CoreCompile">
     <PropertyGroup>

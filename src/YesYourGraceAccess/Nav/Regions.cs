@@ -86,9 +86,32 @@ namespace YesYourGraceAccess.Nav
             }
 
             items.Sort((a, b) => UiUtil.CompareVisual(a.ScreenPos, b.ScreenPos));
+            MergeRowCaptions(items);
             KeepScrollListsTogether(items, root);
             KeepChildrenAfterParent(items);
             return items;
+        }
+
+        /// <summary>
+        /// A text just left of a slider, check box or list on the same row is its name (the options screen: the text
+        /// "Resolution", then the list): one item "Resolution, 1920 x 1080, list" instead of two.
+        /// </summary>
+        private static void MergeRowCaptions(List<NavItem> items)
+        {
+            for (int i = items.Count - 1; i >= 1; i--)
+            {
+                var sel = items[i] as SelectableItem;
+                var text = items[i - 1] as TextItem;
+                if (sel == null || text == null || sel.Caption != null) continue;
+                Vector2 a = text.ScreenPos, b = sel.ScreenPos;
+                if (a.x >= b.x || b.x - a.x > Screen.width * 0.35f || UiUtil.CompareVisual(a, b) >= 0 || !UiUtil.SameRow(a, b)) continue;
+                if (!Safe.Get("TakesCaption", () => sel.TakesCaption(), false)) continue;
+                string caption = Safe.Get("Caption", () => text.Label(), null);
+                if (!TextUtil.HasContent(caption)) continue;
+                sel.Caption = caption;
+                items.RemoveAt(i - 1);
+                i--;
+            }
         }
 
         /// <summary>
@@ -236,6 +259,12 @@ namespace YesYourGraceAccess.Nav
         public MenuRegion(Menu menu) { Menu = menu; }
         public override object Key { get { return Menu; } }
         public override string Title { get { return TextUtil.Humanize(Menu.title); } }
+
+        /// <summary>The dialogue choices or a subtitle: shown and hidden by the conversation itself.</summary>
+        public bool IsConversation
+        {
+            get { return Safe.Get("Menu.IsConversation", () => Menu != null && (Menu.appearType == AppearType.DuringConversation || Menu.appearType == AppearType.WhenSpeechPlays), false); }
+        }
 
         public override bool Alive()
         {

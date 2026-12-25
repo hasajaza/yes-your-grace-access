@@ -87,6 +87,7 @@ namespace YesYourGraceAccess.Core
 
         // Speech
         public static ConfigEntry<bool> Braille;
+        public static ConfigEntry<string> MessageLanguage;
         public static ConfigEntry<bool> SapiFallback;
         public static ConfigEntry<float> DuplicateWindowSeconds;
 
@@ -120,6 +121,7 @@ namespace YesYourGraceAccess.Core
             AnnouncePositions = file.Bind("Behaviour", "AnnouncePositions", false, "Always say the position in the list (same as Verbosity High).");
             WaitForTimedChoices = file.Bind("Behaviour", "WaitForTimedChoices", true, "Stop the countdown of timed dialogue choices (5 to 10 seconds in the game), so there is time to hear every answer. The answer the game would pick when time runs out stays in the list. Also toggled with Ctrl+Shift+T. Set to false to keep the game's timer.");
 
+            MessageLanguage = file.Bind("Speech", "MessageLanguage", "auto", "Language of the mod's own messages: auto (the game's language), en, zh, fr, de, ru, pl, ja, es, it or pt. The game's texts are always in the game's language.");
             Braille = file.Bind("Speech", "Braille", true, "Also send messages to the braille display.");
             SapiFallback = file.Bind("Speech", "SapiFallback", true, "Use Windows SAPI voices when no screen reader is running.");
             DuplicateWindowSeconds = file.Bind("Speech", "DuplicateWindowSeconds", 1.0f, "Automatic messages identical to the previous one within this many seconds are not repeated.");

@@ -85,6 +85,8 @@ namespace YesYourGraceAccess.Nav
                 else { d.AppearedAt = now; next.Add(d); newcomers.Add(d); }
             }
             bool currentGone = _current != null && !next.Contains(_current);
+            var goneMenu = currentGone ? _current as MenuRegion : null;
+            bool goneConversation = goneMenu != null && goneMenu.IsConversation;
             _regions.Clear();
             _regions.AddRange(next);
             // Room last; everything else in the order it appeared.
@@ -134,7 +136,10 @@ namespace YesYourGraceAccess.Nav
                 {
                     var items = Safe.Get("Build " + back.Title, () => back.Build(), new List<NavItem>());
                     SetCurrent(back, items, false, back.LastFocus);
-                    if (currentGone && items.Count > 0) AnnounceRegion(true);
+                    // Back in the room because the dialogue choices closed, or while a scene plays (the conversation goes
+                    // on): the room's name and count are not news, so nothing is said. Arrows still read the room.
+                    bool quietRoom = back.IsRoom && (goneConversation || Situation.State != GameState.Normal);
+                    if (currentGone && items.Count > 0 && !quietRoom) AnnounceRegion(true);
                 }
                 else _current = null;
                 return;

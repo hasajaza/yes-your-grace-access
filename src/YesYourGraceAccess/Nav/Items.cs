@@ -32,6 +32,8 @@ namespace YesYourGraceAccess.Nav
     {
         public readonly Selectable Sel;
         public readonly AcElementRef AcRef;
+        /// <summary>The name shown beside the control on the same row (the options screen's "Resolution", "Music").</summary>
+        public string Caption;
 
         public SelectableItem(Selectable s, AcElementRef acRef)
         {
@@ -50,7 +52,8 @@ namespace YesYourGraceAccess.Nav
             if (Sel == null) return Str.NothingHere;
             string texts = ChildTexts();
             string custom = (AcRef != null ? Describers.DescribeAc(AcRef.Menu, AcRef.Element) : null) ?? Describers.DescribeSelectable(Sel, texts);
-            string label = custom ?? texts;
+            // A control named by the text beside it: the name, then its value (a dropdown's own text is its value).
+            string label = custom ?? (Caption != null ? Caption : texts);
             if (!TextUtil.HasContent(label) && AcRef != null) label = AcRef.Label();
             if (!TextUtil.HasContent(label)) label = TextUtil.Humanize(Sel.gameObject.name);
             if (!TextUtil.HasContent(label)) label = IconWords.WordFor(Sel.image != null ? Sel.image.sprite : null);
@@ -108,6 +111,18 @@ namespace YesYourGraceAccess.Nav
             if (ModConfig.SayRoles && role != null) parts.Add(role);
             if (!Sel.IsInteractable()) parts.Add(Str.Unavailable);
             return TextUtil.Join(", ", parts);
+        }
+
+        /// <summary>True for a control that a text beside it names: a slider, check box, list or edit box without its own name.</summary>
+        public bool TakesCaption()
+        {
+            if (Sel == null) return false;
+            // Controls the mod already names (map places, agents, inventory items) keep their own description.
+            if (AcRef != null && (AcRef.Element is MenuInventoryBox || Describers.DescribeAc(AcRef.Menu, AcRef.Element) != null)) return false;
+            if (Describers.DescribeSelectable(Sel, ChildTexts()) != null) return false;
+            if (Sel is Dropdown || Sel is TMPro.TMP_Dropdown || Sel is InputField) return true;
+            if (Sel is Slider || Sel is Toggle) return !TextUtil.HasContent(ChildTexts());
+            return false;
         }
 
         private string ChildTexts()
@@ -402,7 +417,7 @@ namespace YesYourGraceAccess.Nav
                 Speech.Speaker.Say(GameData.IsTrue(GameData.VarIsSitting) ? Str.CannotWalkSitting : Str.CannotWalkNow);
                 return true;
             }
-            Speech.Speaker.Say(string.Format(Str.WalkingToExit, Direction.ToLowerInvariant()));
+            Speech.Speaker.Say(string.Format(Str.WalkingToExit, Loc.Current() == 0 ? Direction.ToLowerInvariant() : Direction));
             KickStarter.player.MoveToPoint(Target, false, true);
             return true;
         }
