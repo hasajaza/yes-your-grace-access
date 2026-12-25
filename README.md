@@ -14,7 +14,8 @@ not been tested; reports are welcome.
 
 You need only one download: the mod's zip. It includes BepInEx 5 (32-bit), which the mod needs to run.
 
-1. Download https://github.com/hasajaza/yes-your-grace-access/raw/main/dist/YesYourGraceAccess.zip
+1. Download https://github.com/hasajaza/yes-your-grace-access/releases/latest/download/YesYourGraceAccess.zip
+   (the newest release; all releases: https://github.com/hasajaza/yes-your-grace-access/releases).
 2. Extract it (in File Explorer: open the context menu of the zip, choose Extract All, then Extract).
 3. In the extracted folder, run Install-YesYourGraceAccess.bat. It finds the game (GOG or Steam), installs BepInEx if
    the game does not have it yet, installs the mod and keeps your settings. If it cannot find the game, it asks for
@@ -24,6 +25,9 @@ To remove the mod, run Uninstall-YesYourGraceAccess.bat from the same folder. It
 had installed it.
 
 When the game starts you hear "Yes, Your Grace Access version X loaded".
+
+The newest build, which can be newer than the release, is always at
+https://github.com/hasajaza/yes-your-grace-access/raw/main/dist/YesYourGraceAccess.zip
 
 ## Keys
 
