@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.10
+
+From the 0.3.9 log (French):
+
+- Area names are now in the mod's language: Tutorial Box, Resource Panel, Castle Map, Map, Conversation, Text Prompt,
+  Weekly Income and the game's other windows.
+- The castle map's rooms (Castle Wall, Gardens, Dungeon...) are read with the game's own translated labels.
+- The king's name in dialogue is the game's translation (Roi Eryk, König Eryk...): the game gives the king no speech
+  name, so Adventure Creator used his English object name.
+- After moving to another place, the focus stays on the room instead of going to the Resource Panel (the inventory).
+  While the king speaks, the arrows go over the dialogue lines as in any scene. The new place's Resource Panel no
+  longer takes the focus like a newly opened window; Tab still reaches it.
+- The status key (S) names the room in the mod's language.
+- A message that ends with a full stop followed by Continue no longer has two full stops.
+
 ## 0.3.9
 
 From a player's comments on audiogames.net:

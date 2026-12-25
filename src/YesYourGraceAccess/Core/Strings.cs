@@ -264,6 +264,92 @@ namespace YesYourGraceAccess.Core
         public static string PlaceThroneRoom { get { return Loc.Get("PlaceThroneRoom", "Throne Room"); } }
         public static string DungeonVisit { get { return Loc.Get("DungeonVisit", "someone in the Dungeon"); } }
 
+
+        // Area names: the game's menus and panels (the game does not translate their internal titles).
+        public static string AreaPause { get { return Loc.Get("AreaPause", "Pause"); } }
+        public static string AreaOptions { get { return Loc.Get("AreaOptions", "Options"); } }
+        public static string AreaGameOptions { get { return Loc.Get("AreaGameOptions", "Game Options"); } }
+        public static string AreaSave { get { return Loc.Get("AreaSave", "Save"); } }
+        public static string AreaLoad { get { return Loc.Get("AreaLoad", "Load"); } }
+        public static string AreaProfiles { get { return Loc.Get("AreaProfiles", "Profiles"); } }
+        public static string AreaConversation { get { return Loc.Get("AreaConversation", "Conversation"); } }
+        public static string AreaSubtitles { get { return Loc.Get("AreaSubtitles", "Subtitles"); } }
+        public static string AreaResourcePanel { get { return Loc.Get("AreaResourcePanel", "Resource Panel"); } }
+        public static string AreaCastleMap { get { return Loc.Get("AreaCastleMap", "Castle Map"); } }
+        public static string AreaHotspot { get { return Loc.Get("AreaHotspot", "Hotspot"); } }
+        public static string AreaMap { get { return Loc.Get("AreaMap", "Map"); } }
+        public static string AreaMonthlyIncome { get { return Loc.Get("AreaMonthlyIncome", "Monthly Income"); } }
+        public static string AreaLetter { get { return Loc.Get("AreaLetter", "Letter"); } }
+        public static string AreaQuestLog { get { return Loc.Get("AreaQuestLog", "Quest Log"); } }
+        public static string AreaCaptionsScreen { get { return Loc.Get("AreaCaptionsScreen", "Captions Screen"); } }
+        public static string AreaCinematicMode { get { return Loc.Get("AreaCinematicMode", "Cinematic Mode"); } }
+        public static string AreaLordPanel { get { return Loc.Get("AreaLordPanel", "Lord Panel"); } }
+        public static string AreaAgentPanel { get { return Loc.Get("AreaAgentPanel", "Agent Panel"); } }
+        public static string AreaTextPrompt { get { return Loc.Get("AreaTextPrompt", "Text Prompt"); } }
+        public static string AreaMainMenu { get { return Loc.Get("AreaMainMenu", "Main Menu"); } }
+        public static string AreaConfirmNewGame { get { return Loc.Get("AreaConfirmNewGame", "Confirm New Game"); } }
+        public static string AreaDebugMenu { get { return Loc.Get("AreaDebugMenu", "Debug Menu"); } }
+        public static string AreaPreferences { get { return Loc.Get("AreaPreferences", "Preferences"); } }
+        public static string AreaBattleGUI { get { return Loc.Get("AreaBattleGUI", "Battle GUI"); } }
+        public static string AreaEndSlides { get { return Loc.Get("AreaEndSlides", "End Slides"); } }
+        public static string AreaNotificationPanel { get { return Loc.Get("AreaNotificationPanel", "Notification Panel"); } }
+        public static string AreaTasksPanel { get { return Loc.Get("AreaTasksPanel", "Tasks Panel"); } }
+        public static string AreaSplashScreens { get { return Loc.Get("AreaSplashScreens", "Splash Screens"); } }
+        public static string AreaTutorialBox { get { return Loc.Get("AreaTutorialBox", "Tutorial Box"); } }
+        public static string AreaTutorialControls { get { return Loc.Get("AreaTutorialControls", "Tutorial Controls"); } }
+        public static string AreaWeeklyIncome { get { return Loc.Get("AreaWeeklyIncome", "Weekly Income"); } }
+        public static string AreaGameOverScreen { get { return Loc.Get("AreaGameOverScreen", "Game Over Screen"); } }
+        public static string AreaCredits { get { return Loc.Get("AreaCredits", "Credits"); } }
+        public static string AreaEvidenceTable { get { return Loc.Get("AreaEvidenceTable", "Evidence Table"); } }
+        public static string AreaSiegeProgress { get { return Loc.Get("AreaSiegeProgress", "Siege Progress"); } }
+        public static string AreaIntroMessage { get { return Loc.Get("AreaIntroMessage", "Intro Message"); } }
+
+        /// <summary>The spoken name of a menu or panel, from its internal title (already humanized).</summary>
+        public static string AreaName(string title)
+        {
+            switch (title)
+            {
+                case "Pause": return AreaPause;
+                case "Options": return AreaOptions;
+                case "Game Options": return AreaGameOptions;
+                case "Save": return AreaSave;
+                case "Load": return AreaLoad;
+                case "Profiles": return AreaProfiles;
+                case "Conversation": return AreaConversation;
+                case "Subtitles": return AreaSubtitles;
+                case "Resource Panel": return AreaResourcePanel;
+                case "Castle Map": return AreaCastleMap;
+                case "Hotspot": return AreaHotspot;
+                case "Map": return AreaMap;
+                case "Monthly Income": return AreaMonthlyIncome;
+                case "Letter": return AreaLetter;
+                case "Quest Log": return AreaQuestLog;
+                case "Captions Screen": return AreaCaptionsScreen;
+                case "Cinematic Mode": return AreaCinematicMode;
+                case "Lord Panel": return AreaLordPanel;
+                case "Agent Panel": return AreaAgentPanel;
+                case "Text Prompt": return AreaTextPrompt;
+                case "Main Menu": return AreaMainMenu;
+                case "Confirm New Game": return AreaConfirmNewGame;
+                case "Debug Menu": return AreaDebugMenu;
+                case "Preferences": return AreaPreferences;
+                case "Battle GUI": return AreaBattleGUI;
+                case "End Slides": return AreaEndSlides;
+                case "Notification Panel": return AreaNotificationPanel;
+                case "Tasks Panel": return AreaTasksPanel;
+                case "Splash Screens": return AreaSplashScreens;
+                case "Tutorial Box": return AreaTutorialBox;
+                case "Tutorial Controls": return AreaTutorialControls;
+                case "Weekly Income": return AreaWeeklyIncome;
+                case "Game Over Screen": return AreaGameOverScreen;
+                case "Credits": return AreaCredits;
+                case "Evidence Table": return AreaEvidenceTable;
+                case "Siege Progress": return AreaSiegeProgress;
+                case "Intro Message": return AreaIntroMessage;
+                default: return title;
+            }
+        }
+
         // Help
         public static string HelpCommon { get { return Loc.Get("HelpCommon", "Up and down arrows: move. Home and End: first and last. Enter: activate. Left and right: change a value. " +
             "Tab and Shift Tab: next or previous area. R: repeat. Control R: read everything here. T: details. " +

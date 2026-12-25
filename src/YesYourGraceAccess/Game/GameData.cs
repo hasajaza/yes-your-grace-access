@@ -87,7 +87,38 @@ namespace YesYourGraceAccess.Game
                 string h = hs != null ? Safe.Get("SpeakerHotspot.GetName", () => TextUtil.Clean(hs.GetName(Language)), null) : null;
                 if (TextUtil.HasContent(h)) return h;
             }
+            // The king has no speech label, so AC gives his object name "King Eryk" in every language. The game's own
+            // translation of that name is in the SpeechManager (line 11, "From: LordManager": "Roi Eryk", "König Eryk"...).
+            if (who != null && string.IsNullOrEmpty(who.speechLabel)) name = TranslatedText(name) ?? name;
             return name;
+        }
+
+        private static Dictionary<string, AC.SpeechLine> _linesByText;
+
+        /// <summary>The game's translation of an English text, found among its SpeechManager lines, or null.</summary>
+        public static string TranslatedText(string english)
+        {
+            int lang = Language;
+            if (lang <= 0 || string.IsNullOrEmpty(english)) return null;
+            return Safe.Get("TranslatedText", () =>
+            {
+                if (_linesByText == null)
+                {
+                    var lines = KickStarter.speechManager != null ? KickStarter.speechManager.lines : null;
+                    if (lines == null) return null;
+                    _linesByText = new Dictionary<string, AC.SpeechLine>();
+                    foreach (var line in lines)
+                    {
+                        if (line == null || string.IsNullOrEmpty(line.text)) continue;
+                        AC.SpeechLine have;
+                        if (!_linesByText.TryGetValue(line.text, out have) || line.lineID < have.lineID) _linesByText[line.text] = line;
+                    }
+                }
+                AC.SpeechLine found;
+                if (!_linesByText.TryGetValue(english, out found) || found.translationText == null || found.translationText.Count < lang) return null;
+                string t = found.translationText[lang - 1];
+                return string.IsNullOrEmpty(t) ? null : TextUtil.Clean(t);
+            }, null);
         }
 
         /// <summary>The crown is inventory item 0 ("Crown", alt label "Crown of Davern", InventoryManager).</summary>
@@ -446,7 +477,17 @@ namespace YesYourGraceAccess.Game
         public static string PlaceLine()
         {
             string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            return string.IsNullOrEmpty(scene) ? null : string.Format(Str.Place, TextUtil.Humanize(scene));
+            if (string.IsNullOrEmpty(scene)) return null;
+            // The castle's rooms by their names in the mod's language (scenes ThroneRoom, ThroneRoomEnding, CastleWallDay,
+            // CastleWallIntro, CastleWallSiege, Gardens, Dungeon, BedChamber, CouncilChamber); other scenes by their name.
+            string place = scene.StartsWith("ThroneRoom") ? Str.PlaceThroneRoom
+                : scene.StartsWith("CastleWall") ? Str.PlaceCastleWall
+                : scene.StartsWith("Gardens") ? Str.PlaceGardens
+                : scene.StartsWith("Dungeon") ? Str.PlaceDungeon
+                : scene.StartsWith("BedChamber") ? Str.PlaceBedChamber
+                : scene.StartsWith("CouncilChamber") ? Str.PlaceCouncil
+                : TextUtil.Humanize(scene);
+            return string.Format(Str.Place, place);
         }
 
         // ---- Lords and agents ----

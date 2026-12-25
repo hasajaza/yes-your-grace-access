@@ -23,6 +23,11 @@ namespace YesYourGraceAccess.Nav
         private static int _index;
         private static float _nextRefresh;
         private static float _lastUserAction = -100f;
+        // Scene changes: the scene's name and when it changed (a new place builds a new Resource Panel).
+        private static string _sceneName;
+        private static float _sceneChangedAt = -100f;
+        // The Resource Panel got the focus only because the room was not there yet (a scene loading).
+        private static bool _hudUntilRoom;
         private static readonly HashSet<string> _reportedUnknown = new HashSet<string>();
         private static readonly Dictionary<object, float> _focusTimes = new Dictionary<object, float>();
         private static object _pendingStateItem;
@@ -74,6 +79,9 @@ namespace YesYourGraceAccess.Nav
             // A note no window took in time is still read.
             if (_noteForNextArea != null && now >= _noteUntil) { Speaker.Queue(_noteForNextArea); _noteForNextArea = null; }
 
+            string scene = GameData.SceneName;
+            if (scene != _sceneName) { _sceneName = scene; _sceneChangedAt = now; }
+
             var discovered = Discover();
             var newcomers = new List<Region>();
             // Keep existing region objects (they remember focus), add new ones, drop dead ones.
@@ -107,6 +115,10 @@ namespace YesYourGraceAccess.Nav
                 }
                 if (items.Count == 0) continue;
                 TextWatcher.ExcludeRoot(r.Root);
+                // The Resource Panel is not a window that opens: a new place builds it anew and short scenes hide and
+                // show it. It never takes the focus here; the room keeps it (while the king speaks, the room's arrows
+                // go over the dialogue lines). With nothing else to focus, the fallback below takes it.
+                if (r.IsHud) continue;
                 if (StealsFocus(r, items) || _current == null || currentGone)
                 {
                     // Two windows opening together (for example the game's text prompt over the weekly summary):
@@ -132,17 +144,34 @@ namespace YesYourGraceAccess.Nav
             if (currentGone || _current == null)
             {
                 Region back = MostRecentlyFocused();
+                // After a change of place the Resource Panel is not where the player was: the room is.
+                bool hudFromOtherScene = back != null && back.IsHud && FocusedBefore(back, _sceneChangedAt);
+                List<NavItem> roomItems = hudFromOtherScene ? RoomItems() : null;
+                if (roomItems != null) back = _regions.Find(x => x.IsRoom);
                 if (back != null)
                 {
-                    var items = Safe.Get("Build " + back.Title, () => back.Build(), new List<NavItem>());
+                    var items = roomItems ?? Safe.Get("Build " + back.Title, () => back.Build(), new List<NavItem>());
                     SetCurrent(back, items, false, back.LastFocus);
+                    _hudUntilRoom = hudFromOtherScene && back.IsHud;
                     // Back in the room because the dialogue choices closed, or while a scene plays (the conversation goes
                     // on): the room's name and count are not news, so nothing is said. Arrows still read the room.
                     bool quietRoom = back.IsRoom && (goneConversation || Situation.State != GameState.Normal);
-                    if (currentGone && items.Count > 0 && !quietRoom) AnnounceRegion(true);
+                    if (currentGone && items.Count > 0 && !quietRoom && !_hudUntilRoom) AnnounceRegion(true);
                 }
                 else _current = null;
                 return;
+            }
+            // The Resource Panel only held the focus while the new place loaded: the room is there now.
+            if (_hudUntilRoom && _current != null && _current.IsHud)
+            {
+                var roomItems = RoomItems();
+                if (roomItems != null)
+                {
+                    var room = _regions.Find(x => x.IsRoom);
+                    SetCurrent(room, roomItems, false, room.LastFocus);
+                    if (Situation.State == GameState.Normal) AnnounceRegion(false);
+                    return;
+                }
             }
             // Same region: rebuild the list, keep focus on the same object.
             RebuildCurrent();
@@ -220,6 +249,22 @@ namespace YesYourGraceAccess.Nav
             }
         }
 
+        /// <summary>The room's items when the room is there and has something to read, else null.</summary>
+        private static List<NavItem> RoomItems()
+        {
+            var room = _regions.Find(x => x.IsRoom);
+            if (room == null) return null;
+            var items = Safe.Get("Build " + room.Title, () => room.Build(), new List<NavItem>());
+            return items.Count > 0 ? items : null;
+        }
+
+        /// <summary>True when the region last had the focus before the given time, or never.</summary>
+        private static bool FocusedBefore(Region r, float time)
+        {
+            float t;
+            return !_focusTimes.TryGetValue(r.Key, out t) || t < time;
+        }
+
         private static Region MostRecentlyFocused()
         {
             Region best = null;
@@ -237,6 +282,7 @@ namespace YesYourGraceAccess.Nav
         private static void SetCurrent(Region r, List<NavItem> items, bool announce, object focusIdentity)
         {
             if (_current != null && _current != r && CurrentItem != null) { _current.LastFocus = CurrentItem.Identity; _current.LastIndex = _index; }
+            _hudUntilRoom = false;
             _current = r;
             _items = items ?? new List<NavItem>();
             _focusTimes[r.Key] = Time.realtimeSinceStartup;

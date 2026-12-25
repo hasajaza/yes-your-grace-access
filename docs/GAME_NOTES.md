@@ -22,6 +22,16 @@ not kept in this repository. Every name below was checked in the decompiled code
   Phial, Letter) were taken from those `translationText` entries. Character names differ only in Chinese, Russian
   and Japanese. No game translation was found for Gold, Happiness, Week or Next Turn: the mod's own words are used.
   `Options.GetLanguage()` returns 0 while the options are not loaded yet, so the first messages can be English.
+- Menu titles (Resource Panel, Castle Map, Tutorial Box...) are internal and have no translation; the mod names them
+  with its own words (`Str.AreaName`). Menu element labels do: AC's `MenuElement.TranslateLabel` uses the element's
+  `lineID`. The castle map buttons are lines 10734 to 10739 (owners CastleWall, Gardens, CouncilChamber, ThroneRoom,
+  BedChamber, Dungeon), read with `MenuButton.GetLabel(0, language)`.
+- The player character (object "King Eryk") has an empty `speechLabel` and `displayLineID` -1, so `Char.GetName` gives
+  the English object name in every language. The game's translation of the text "King Eryk" is SpeechManager line 11
+  ("From: LordManager": Roi Eryk, König Eryk, Король Эрик, Król Eryk, エリク王, Rey Eryk, Re Eryk, Rei Eryk, 埃里克国王);
+  the mod looks up untranslated speaker names among `KickStarter.speechManager.lines` by text, lowest line ID first.
+- A new scene builds its own Resource Panel, which the mod first saw as a newly opened window. It is a panel that stays
+  on screen (`Region.IsHud`) and never takes the focus as a newcomer.
 
 ## How the mod finds screens
 

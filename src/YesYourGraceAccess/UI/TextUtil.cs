@@ -37,7 +37,13 @@ namespace YesYourGraceAccess.UI
                 string c = Clean(p);
                 if (c.Length == 0 || seen.Contains(c)) continue;
                 seen.Add(c);
-                if (sb.Length > 0) sb.Append(separator);
+                if (sb.Length > 0)
+                {
+                    // "...the walls." + ". " + "Continue": the sentence already ends, so only the space is added.
+                    char last = sb[sb.Length - 1];
+                    bool ended = last == '.' || last == '!' || last == '?' || last == '\u3002' || last == '\uFF01' || last == '\uFF1F';
+                    sb.Append(ended && separator.StartsWith(".") ? separator.Substring(1) : separator);
+                }
                 sb.Append(c);
             }
             return sb.ToString();

@@ -25,6 +25,8 @@ namespace YesYourGraceAccess.Nav
         /// <summary>Menus that stop the game (pause menus, popups) take focus when they open.</summary>
         public virtual bool IsBlocking { get { return false; } }
         public virtual bool IsRoom { get { return false; } }
+        /// <summary>A panel that stays on screen during play (the Resource Panel), not a window that opens.</summary>
+        public virtual bool IsHud { get { return false; } }
         public virtual string Help { get { return null; } }
     }
 
@@ -258,7 +260,12 @@ namespace YesYourGraceAccess.Nav
         public readonly Menu Menu;
         public MenuRegion(Menu menu) { Menu = menu; }
         public override object Key { get { return Menu; } }
-        public override string Title { get { return TextUtil.Humanize(Menu.title); } }
+        public override string Title { get { return Str.AreaName(TextUtil.Humanize(Menu.title)); } }
+
+        public override bool IsHud
+        {
+            get { return Safe.Get("Menu.IsHud", () => Menu != null && Menu.title == "Resource Panel", false); }
+        }
 
         /// <summary>The dialogue choices or a subtitle: shown and hidden by the conversation itself.</summary>
         public bool IsConversation
@@ -341,7 +348,7 @@ namespace YesYourGraceAccess.Nav
         public readonly Canvas Canvas;
         public CanvasRegion(Canvas c) { Canvas = c; }
         public override object Key { get { return Canvas; } }
-        public override string Title { get { return TextUtil.Humanize(Canvas.name); } }
+        public override string Title { get { return Str.AreaName(TextUtil.Humanize(Canvas.name)); } }
         public override Transform Root { get { return Canvas != null ? Canvas.transform : null; } }
         public override bool Alive() { return Canvas != null && Canvas.isActiveAndEnabled && Canvas.gameObject.activeInHierarchy; }
         public override List<NavItem> Build() { return UiScanner.Scan(Canvas.transform, null); }
