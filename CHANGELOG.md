@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.12
+
+From the 0.3.11 log:
+
+- The week was still said twice after Save and Continue: the weekly summary closed and the game's week title
+  ("Grevno, Week 2") took the focus as a window, so it was announced as an area. The week title now never takes the
+  focus; it is read once, and not when the mod has just said the new week.
+
 ## 0.3.11
 
 From the 0.3.10 log:

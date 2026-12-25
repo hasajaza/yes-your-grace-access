@@ -119,6 +119,16 @@ namespace YesYourGraceAccess.Nav
                 // show it. It never takes the focus here; the room keeps it (while the king speaks, the room's arrows
                 // go over the dialogue lines). With nothing else to focus, the fallback below takes it.
                 if (r.IsHud) continue;
+                // The game's week title (Captions Screen, "Grevno, Week 2", shown by the Throne Room's OnStart) only shows
+                // text: it never takes the focus, even when the window before it closed (the weekly summary). It is read
+                // without an area name, and not at all when the mod has just said the new week.
+                var mr = r as MenuRegion;
+                if (mr != null && mr.Menu != null && mr.Menu.title == "Captions Screen" && !items.Exists(it => it.IsInteractive))
+                {
+                    string title = AllText(items, 12);
+                    if (ModConfig.AutoPopups.Value && !AutoReader.WeekTitleRepeats(title)) Speaker.Queue(title);
+                    continue;
+                }
                 if (StealsFocus(r, items) || _current == null || currentGone)
                 {
                     // Two windows opening together (for example the game's text prompt over the weekly summary):
@@ -131,13 +141,8 @@ namespace YesYourGraceAccess.Nav
                 }
                 else if (ModConfig.AutoPopups.Value && !items.Exists(it => it.IsInteractive))
                 {
-                    // Text-only panel that does not take focus (for example a hint): read it. The game's week title
-                    // (Captions Screen) is read without its area name, and not at all when the week was just said.
-                    string text = AllText(items, 12);
-                    var mr = r as MenuRegion;
-                    bool weekTitle = mr != null && mr.Menu != null && mr.Menu.title == "Captions Screen";
-                    if (!weekTitle) Speaker.Queue(TextUtil.Join(". ", r.Title, text));
-                    else if (!AutoReader.WeekTitleRepeats(text)) Speaker.Queue(text);
+                    // Text-only panel that does not take focus (for example a hint): read it.
+                    Speaker.Queue(TextUtil.Join(". ", r.Title, AllText(items, 12)));
                 }
             }
 
